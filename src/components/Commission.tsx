@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import { site } from "@/lib/site";
-import { packs } from "@/lib/packs";
 import { Eyebrow, Heading } from "./Section";
 
 const services = [
-  ...packs.map((p) => `${p.name} pack`),
   "Custom emotes",
   "Streamer logo",
   "Character illustration",
@@ -17,7 +15,10 @@ const services = [
   "Not sure yet",
 ];
 
-type Status = "idle" | "sending" | "sent" | "fallback" | "error";
+type Status = "idle" | "sending" | "sent" | "error";
+
+// Submissions are delivered to site.email by FormSubmit (https://formsubmit.co).
+const FORM_ENDPOINT = `https://formsubmit.co/ajax/${site.email}`;
 
 const field =
   "w-full rounded-2xl border-2 border-sand bg-white px-4 py-3.5 text-base text-ink placeholder:text-plum/60 focus:border-ink focus:outline-none";
@@ -26,16 +27,6 @@ export function Commission() {
   const [service, setService] = useState(services[0]);
   const [status, setStatus] = useState<Status>("idle");
   const [mailto, setMailto] = useState("");
-
-  // "Pick <pack>" buttons elsewhere on the page carry data-pack; preselect it here.
-  useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      const el = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-pack]");
-      if (el?.dataset.pack) setService(`${el.dataset.pack} pack`);
-    };
-    document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
-  }, []);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -48,22 +39,38 @@ export function Commission() {
       `mailto:${site.email}?subject=${encodeURIComponent(`Commission: ${data.service}`)}&body=${encodeURIComponent(body)}`,
     );
 
+    // Bots fill the hidden field: pretend success, send nothing.
+    if (data.company) {
+      setStatus("sent");
+      form.reset();
+      return;
+    }
+
     try {
-      const res = await fetch("/api/inquiry", {
+      const res = await fetch(FORM_ENDPOINT, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          Name: data.name,
+          Email: data.email,
+          Service: data.service,
+          Channel: data.channel || "-",
+          Message: data.message,
+          _replyto: data.email,
+          _subject: `Commission request: ${data.service} — ${data.name}`,
+          _template: "table",
+          _captcha: "false",
+        }),
       });
-      if (res.ok) {
+      const json = (await res.json().catch(() => ({}))) as { success?: string | boolean };
+      if (res.ok && String(json.success) === "true") {
         setStatus("sent");
         form.reset();
-      } else if (res.status === 503) {
-        setStatus("fallback");
       } else {
         setStatus("error");
       }
     } catch {
-      setStatus("fallback");
+      setStatus("error");
     }
   }
 
@@ -140,15 +147,6 @@ export function Commission() {
                 </button>
 
                 <div aria-live="polite" className="sm:col-span-2">
-                  {status === "fallback" && (
-                    <p className="rounded-2xl bg-butter/40 p-4 text-sm">
-                      The form isn’t connected yet.{" "}
-                      <a href={mailto} className="font-bold underline underline-offset-4">
-                        Send it by email instead
-                      </a>
-                      .
-                    </p>
-                  )}
                   {status === "error" && (
                     <p className="rounded-2xl bg-coral/20 p-4 text-sm">
                       Something went wrong. Please check your details, or{" "}

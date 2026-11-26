@@ -10,11 +10,10 @@ export function About() {
           <Eyebrow>About BANZIA</Eyebrow>
           <Heading id="about-title">Characters with personality, down to the pixel.</Heading>
           <p className="text-lg leading-relaxed text-plum">
-            BANZIA is a character design studio for streamers and online creators. We draw the faces your community
-            reacts with, from tiny chat emotes to full illustrations and 3D avatars.
+            BANZIA is a creative design agency specializing in services for streamers and online creators. We provide
+            custom emotes, character illustrations, stream graphics, and 3D avatars to help creators build a unique
+            visual identity and engage their communities.
           </p>
-          {/* TODO: replace with your own story — who is behind BANZIA, where you are based, how you work. */}
-          <p className="text-lg leading-relaxed text-plum">[Add a short paragraph about yourself here.]</p>
           <ul className="mt-2 flex flex-wrap gap-2">
             {categories.map((c) => (
               <li key={c} className="rounded-full bg-cream px-4 py-2 text-sm font-bold">

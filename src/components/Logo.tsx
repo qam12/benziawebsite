@@ -1,37 +1,50 @@
-type Props = { className?: string; title?: string };
+import Image from "next/image";
 
-/** The BANZIA chat-bubble mark. Decorative unless a title is given. */
-export function LogoMark({ className, title }: Props) {
+/*
+ * BANZIA brand logo. Source files live in /public/brand:
+ *  - banzia-logo-original.png  the untouched original artwork
+ *  - banzia-mark.png           the B mark, cut out of the black background (colours unchanged)
+ *  - banzia-wordmark.png       the BANZIA / DESIGNS lettering, used as a mask so it can take the
+ *                              site's ink colour on light backgrounds (the original is white on black)
+ */
+
+const WORDMARK_RATIO = 1073 / 294; // width / height of the original lettering
+
+type MarkProps = { className?: string; title?: string };
+
+/** The B mark. Decorative unless a title is given. */
+export function LogoMark({ className = "h-10 w-auto", title }: MarkProps) {
   return (
-    <svg
-      viewBox="0 0 100 100"
-      className={className}
-      role={title ? "img" : undefined}
+    <Image
+      src="/brand/banzia-mark.png"
+      alt={title ?? ""}
       aria-hidden={title ? undefined : true}
-      aria-label={title}
-    >
-      <path
-        fill="#FF5C5C"
-        d="M20 8 H80 Q92 8 92 20 V72 Q92 84 80 84 H38 L22 96 L24 84 H20 Q8 84 8 72 V20 Q8 8 20 8 Z"
-      />
-      <path
-        fill="none"
-        stroke="#FFF4E6"
-        strokeWidth={11}
-        strokeLinejoin="round"
-        strokeLinecap="round"
-        d="M33 22 V70 M33 22 H50 a11.5 11.5 0 0 1 0 23 H33 M33 46 H53 a12 12 0 0 1 0 24 H33"
-      />
-      <path fill="#FFD23F" d="M78 10 L81 19 L90 22 L81 25 L78 34 L75 25 L66 22 L75 19 Z" />
-    </svg>
+      width={211}
+      height={320}
+      priority
+      className={className}
+    />
+  );
+}
+
+/** The BANZIA / DESIGNS lettering, coloured with the current text colour. */
+export function Wordmark({ className = "h-8 text-ink" }: { className?: string }) {
+  const mask = "url(/brand/banzia-wordmark.png) center / contain no-repeat";
+  return (
+    <span
+      aria-hidden
+      className={`block bg-current ${className}`}
+      style={{ aspectRatio: WORDMARK_RATIO, mask, WebkitMask: mask }}
+    />
   );
 }
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
-      <LogoMark className="h-9 w-9" />
-      <span className="font-display text-2xl font-extrabold tracking-[-0.03em] text-ink">banzia</span>
+      <LogoMark className="h-11 w-auto" />
+      <Wordmark className="h-8 text-ink" />
+      <span className="sr-only">BANZIA Designs</span>
     </span>
   );
 }

@@ -9,9 +9,8 @@ The BANZIA website, built in the "Live Chat" direction: Next.js 15 (App Router),
 | Hero | An animated stream chat filled with BANZIA emotes, plus floating emote stickers |
 | Emote playground | Visitors tap an emote and see it at 28, 56 and 112 px, in light and dark chat |
 | Sticker wall | The portfolio, filterable by category, with a full-screen preview (keyboard arrows and swipe on mobile) |
-| Packs | Three example packs. Clicking one preselects it in the form |
 | About | A short studio intro and the category counts |
-| Commission form | Sends an email through Resend, or falls back to opening the visitor's email app |
+| Commission form | Sends requests to banziadesigns@gmail.com through FormSubmit (formsubmit.co). The first submission triggers a one-time activation email |
 
 SEO and sharing are built in: page titles and descriptions, an Open Graph share image, a favicon, `sitemap.xml`, `robots.txt` and JSON-LD structured data. Animations are turned off for visitors who prefer reduced motion. All images go through `next/image` (AVIF/WebP, lazy-loaded).
 
@@ -63,17 +62,11 @@ vercel --prod   # production deploy
 | Name | Required | Purpose |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | Yes | Your live URL, e.g. `https://banzia.com`. Used for SEO, the sitemap and share links |
-| `RESEND_API_KEY` | For the form | API key from https://resend.com (free tier available) |
-| `INQUIRY_TO_EMAIL` | For the form | The inbox that receives commission requests |
-| `INQUIRY_FROM_EMAIL` | Optional | Sender address. Use a domain you have verified in Resend |
 
-Without the Resend variables, the form still works: it opens the visitor's email app with the message already filled in.
+The commission form needs no environment variables. It posts to FormSubmit, which forwards each request to `site.email`. If sending fails, the visitor sees a link that opens their email app instead.
 
 ## 4. Before launch: fill in the placeholders
 
-- [ ] `src/lib/site.ts`: your **email** and **social links** (currently `[YOUR EMAIL]` and `#`)
-- [ ] `src/lib/packs.ts`: replace each `[YOUR PRICE]`
-- [ ] `src/components/About.tsx`: replace `[Add a short paragraph about yourself here.]`
 - [ ] `src/lib/portfolio.ts`: check the piece titles. Some, like "Spider queen" and "Twin wings", are descriptive stand-ins
 - [ ] `public/emotes/`: the 10 hooded emotes were cut out of the preview sheet automatically. Replace them with your original transparent PNG or WebP exports for perfectly clean edges (keep the names `e0.webp` … `e9.webp`, or edit `src/lib/emotes.ts`)
 
@@ -97,9 +90,9 @@ Not yet. Adding artwork is a two-line change. If the portfolio grows past about 
 
 ```
 src/
-  app/          layout, page, SEO routes, share image, favicon, /api/inquiry
-  components/   Header, Hero, ChatWindow, Playground, StickerWall, Lightbox, Packs, About, Commission, CtaBand, Footer, Logo
-  lib/          site.ts (settings), portfolio.ts, emotes.ts, packs.ts
+  app/          layout, page, SEO routes, share image, favicon
+  components/   Header, Hero, ChatWindow, Playground, StickerWall, Lightbox, About, Commission, CtaBand, Footer, Logo
+  lib/          site.ts (settings), portfolio.ts, emotes.ts
 public/
   work/         portfolio images (.webp)
   emotes/       transparent emotes (.webp)

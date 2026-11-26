@@ -2,7 +2,6 @@ import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { Playground } from "@/components/Playground";
 import { StickerWall } from "@/components/StickerWall";
-import { Packs } from "@/components/Packs";
 import { About } from "@/components/About";
 import { Commission } from "@/components/Commission";
 import { CtaBand } from "@/components/CtaBand";
@@ -26,7 +25,6 @@ export default function Home() {
         <Hero />
         <Playground />
         <StickerWall />
-        <Packs />
         <About />
         <CtaBand />
         <Commission />
